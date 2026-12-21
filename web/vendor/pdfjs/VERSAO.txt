@@ -1,0 +1,1 @@
+pdfjs-dist 6.5.438 (legacy). Copiado por scripts/copiar-pdfjs.mjs. Não edite estes arquivos.

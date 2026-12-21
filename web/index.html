@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Leitor de PDF da ZinidTech: abre, busca e lê PDFs no aparelho, sem internet e sem conta.">
+  <title>Leitor de PDF ZinidTech</title>
+  <link rel="icon" href="./icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/zt-apps.css">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <!-- Tela inicial: recentes -->
+  <div class="zt-app" id="inicio">
+    <header class="zt-barra">
+      <h1>Leitor de PDF<span class="zt-ponto">.</span></h1>
+      <button class="zt-icone-botao" id="abrir-opcoes" type="button" aria-label="Opções"></button>
+    </header>
+    <main class="zt-conteudo">
+      <h2 class="zt-rotulo" id="rotulo-recentes" hidden>Recentes</h2>
+      <ul class="zt-lista" id="recentes" aria-label="PDFs recentes"></ul>
+      <div class="zt-vazio" id="vazio" hidden>
+        <img src="./icone.svg" alt="">
+        <strong>Nenhum PDF aberto ainda</strong>
+        <p>Toque em <b>Abrir PDF</b> e escolha um arquivo do aparelho. Os que você abrir aparecem aqui.</p>
+        <button class="zt-botao zt-botao--principal" id="abrir-vazio" type="button">Abrir PDF</button>
+      </div>
+    </main>
+    <button class="zt-fab" id="abrir" type="button" aria-label="Abrir PDF"></button>
+  </div>
+
+  <!-- Leitor -->
+  <section class="leitor" id="leitor" hidden aria-label="Leitor">
+    <header class="leitor-topo">
+      <button class="zt-icone-botao" id="voltar" type="button" aria-label="Voltar"></button>
+      <h2 class="leitor-titulo" id="titulo-doc"></h2>
+      <button class="zt-icone-botao" id="abrir-busca" type="button" aria-label="Buscar no texto"></button>
+      <button class="zt-icone-botao" id="abrir-menu" type="button" aria-label="Mais opções"></button>
+    </header>
+    <form class="barra-busca" id="barra-busca" hidden autocomplete="off" role="search">
+      <div class="zt-busca">
+        <span id="icone-busca"></span>
+        <input class="zt-campo" id="busca" type="search" enterkeyhint="search" placeholder="Buscar no texto" aria-label="Buscar no texto">
+      </div>
+      <span class="busca-contagem" id="busca-contagem" aria-live="polite"></span>
+      <button class="zt-icone-botao" id="busca-anterior" type="button" aria-label="Ocorrência anterior"></button>
+      <button class="zt-icone-botao" id="busca-proxima" type="button" aria-label="Próxima ocorrência"></button>
+      <button class="zt-icone-botao" id="fechar-busca" type="button" aria-label="Fechar busca"></button>
+    </form>
+    <div class="paginas" id="paginas" tabindex="0" aria-label="Páginas do documento">
+      <div class="paginas-trilho" id="trilho"></div>
+    </div>
+    <div class="carregando" id="carregando" hidden><span class="giro" aria-hidden="true"></span><span id="carregando-texto">Abrindo…</span></div>
+    <footer class="leitor-rodape" id="rodape">
+      <button class="zt-icone-botao" id="zoom-menos" type="button" aria-label="Diminuir zoom"></button>
+      <button class="indicador" id="indicador" type="button" aria-label="Ir para a página"><span id="pagina-atual">1</span> / <span id="total-paginas">1</span></button>
+      <button class="zt-icone-botao" id="zoom-mais" type="button" aria-label="Aumentar zoom"></button>
+    </footer>
+  </section>
+
+  <!-- Menu do leitor -->
+  <section class="zt-folha" id="folha-menu" hidden role="dialog" aria-modal="true" aria-labelledby="menu-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="menu-titulo">Opções do documento</h2>
+    </header>
+    <div class="folha-corpo">
+      <div class="linhas">
+        <button class="linha com-icone" id="menu-miniaturas" type="button"><span class="linha-icone" data-icone="grade"></span><span><strong>Miniaturas</strong><small>Todas as páginas, para pular para uma</small></span></button>
+        <button class="linha com-icone" id="menu-sumario" type="button" hidden><span class="linha-icone" data-icone="sumario"></span><span><strong>Sumário</strong><small>Os capítulos do documento</small></span></button>
+        <button class="linha com-icone" id="menu-ir" type="button"><span class="linha-icone" data-icone="pular"></span><span><strong>Ir para a página</strong><small>Digite o número da página</small></span></button>
+        <button class="linha com-icone" id="menu-largura" type="button"><span class="linha-icone" data-icone="largura"></span><span><strong>Ajustar à largura</strong><small>Volta o zoom para a página caber na tela</small></span></button>
+        <label class="linha com-icone alternar"><span class="linha-icone" data-icone="lua"></span><span><strong>Páginas no modo noturno</strong><small>Fundo escuro e letras claras, para ler à noite</small></span><input class="zt-check" id="menu-noturno" type="checkbox"></label>
+        <button class="linha com-icone" id="menu-info" type="button"><span class="linha-icone" data-icone="info"></span><span><strong>Informações</strong><small>Título, autor, páginas e tamanho</small></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Miniaturas -->
+  <section class="zt-folha" id="folha-miniaturas" hidden role="dialog" aria-modal="true" aria-labelledby="miniaturas-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="miniaturas-titulo">Miniaturas</h2>
+    </header>
+    <div class="folha-corpo folha-larga" id="corpo-miniaturas"><ol class="miniaturas" id="miniaturas"></ol></div>
+  </section>
+
+  <!-- Sumário -->
+  <section class="zt-folha" id="folha-sumario" hidden role="dialog" aria-modal="true" aria-labelledby="sumario-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="sumario-titulo">Sumário</h2>
+    </header>
+    <div class="folha-corpo"><ul class="sumario" id="sumario"></ul></div>
+  </section>
+
+  <!-- Informações do documento -->
+  <section class="zt-folha" id="folha-info" hidden role="dialog" aria-modal="true" aria-labelledby="info-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="info-titulo">Informações</h2>
+    </header>
+    <div class="folha-corpo"><dl class="info" id="info"></dl></div>
+  </section>
+
+  <!-- Opções do app -->
+  <section class="zt-folha" id="folha-opcoes" hidden role="dialog" aria-modal="true" aria-labelledby="opcoes-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="opcoes-titulo">Opções</h2>
+    </header>
+    <div class="folha-corpo">
+      <h3 class="zt-rotulo">Recentes</h3>
+      <div class="linhas">
+        <label class="linha alternar"><span><strong>Guardar uma cópia dos PDFs</strong><small>Para abrir de novo pela lista de recentes, mesmo que o arquivo mude de lugar. A cópia fica só neste aparelho.</small></span><input class="zt-check" id="opcao-guardar" type="checkbox"></label>
+        <button class="linha" id="opcao-limpar" type="button"><strong class="perigo">Limpar recentes</strong><small>Tira a lista e as cópias guardadas. Os arquivos originais continuam onde estão.</small></button>
+      </div>
+      <h3 class="zt-rotulo">Leitura</h3>
+      <div class="linhas">
+        <label class="linha alternar"><span><strong>Páginas no modo noturno</strong><small>Fundo escuro e letras claras em todos os PDFs</small></span><input class="zt-check" id="opcao-noturno" type="checkbox"></label>
+      </div>
+      <h3 class="zt-rotulo">Sobre</h3>
+      <div class="linhas">
+        <a class="linha" href="./politica-de-privacidade.html" target="_blank" rel="noopener"><strong>Política de privacidade</strong><small>O app não usa internet nem conta, e não envia seus arquivos para lugar nenhum.</small></a>
+        <div class="linha sobre"><strong>Leitor de PDF ZinidTech</strong><small id="versao">Versão 1.0.0. Usa o PDF.js, da Mozilla (licença Apache 2.0).</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diálogo (senha, ir para a página, confirmações) -->
+  <section class="zt-folha dialogo" id="dialogo" hidden role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" id="dialogo-fechar" aria-label="Fechar"></button>
+      <h2 id="dialogo-titulo"></h2>
+    </header>
+    <form class="folha-corpo formulario" id="dialogo-form" autocomplete="off" novalidate>
+      <p class="dialogo-texto" id="dialogo-texto"></p>
+      <input class="zt-campo" id="dialogo-campo" hidden>
+      <p class="erro" id="dialogo-erro" role="alert"></p>
+      <div class="folha-rodape">
+        <button class="zt-botao zt-botao--principal" id="dialogo-ok" type="submit">OK</button>
+        <button class="zt-botao zt-botao--texto" id="dialogo-cancelar" type="button">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Soltar arquivo (computador) -->
+  <div class="soltar" id="soltar" hidden><div><img src="./icone.svg" alt=""><strong>Solte o PDF para abrir</strong></div></div>
+
+  <input id="entrada-arquivo" type="file" accept="application/pdf,.pdf" hidden>
+
+  <script src="./js/zt-comum.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
