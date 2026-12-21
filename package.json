@@ -1,33 +1,78 @@
 {
-  "name": "simmpa-backend",
+  "name": "leitor-pdf",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "description": "Leitor de PDF da ZinidTech: abre, busca e lê PDFs sem internet, com site, app Android (Capacitor) e apps de desktop para Linux e Windows (Electron), todos a partir da pasta web/.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node src/index.js",
-    "dev": "nodemon src/index.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/RayanDiniz/simmpa-backend.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/RayanDiniz/simmpa-backend/issues"
-  },
-  "homepage": "https://github.com/RayanDiniz/simmpa-backend#readme",
-  "dependencies": {
-    "cors": "^2.8.6",
-    "dotenv": "^17.3.1",
-    "express": "^5.2.1",
-    "mysql2": "^3.18.2",
-    "sequelize": "^6.37.7"
+    "test": "node --test tests/*.test.mjs",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:apk": "cap sync android && cd android && ./gradlew assembleDebug",
+    "desktop": "electron .",
+    "desktop:linux": "electron-builder --linux --publish never",
+    "desktop:windows": "electron-builder --win --publish never",
+    "icones": "python3 design/icones/gerar-icones.py",
+    "loja:imagens": "python3 play-store/gerar-destaque.py",
+    "pdfjs": "node scripts/copiar-pdfjs.mjs"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "pdfjs-dist": "6.5.438"
+  },
+  "author": {
+    "name": "Rayan Diniz"
+  },
+  "main": "desktop/electron/main.cjs",
+  "build": {
+    "appId": "com.rayandiniz.leitorpdf",
+    "productName": "Leitor de PDF",
+    "directories": {
+      "output": "dist",
+      "buildResources": "desktop"
+    },
+    "files": [
+      "web/**",
+      "desktop/electron/**",
+      "desktop/linux/icon.png",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office",
+      "maintainer": "Rayan Diniz",
+      "icon": "desktop/linux/icon.png",
+      "artifactName": "Leitor-PDF-Linux.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "desktop/windows/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Leitor-PDF-Windows-Instalador.${ext}"
+    },
+    "portable": {
+      "artifactName": "Leitor-PDF-Windows-Portatil.${ext}"
+    },
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "Documento PDF",
+        "description": "Documento PDF",
+        "mimeType": "application/pdf",
+        "role": "Viewer"
+      }
+    ]
   }
 }

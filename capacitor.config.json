@@ -1,0 +1,16 @@
+{
+  "appId": "com.rayandiniz.leitorpdf",
+  "appName": "Leitor de PDF",
+  "webDir": "web",
+  "backgroundColor": "#101114",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
