@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- As cópias dos PDFs e a lista de recentes ficam só neste aparelho: não vão para o backup do Google nem para outro aparelho por cabo. -->
-     Para levar as contas, use "Fazer backup" dentro do app (arquivo cifrado com senha). -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />
